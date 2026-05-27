@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Keşfet - Popcorn & Pages{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="p-5 mb-5 rounded-4 glass-panel text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(22, 17, 36, 0.8) 0%, rgba(53, 10, 89, 0.4) 100%);">
+    <div class="position-absolute top-0 start-50 translate-middle-x bg-warning opacity-10 blur-3xl rounded-circle" style="width: 200px; height: 200px; filter: blur(50px);"></div>
+    <h1 class="display-4 font-weight-bold mb-3" style="font-family: 'Outfit'; background: linear-gradient(to right, #ffffff, #d3c7ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Kültür ve Medya Yolculuğunu Takip Et
+    </h1>
+    <p class="lead text-secondary max-width-md mx-auto mb-4" style="max-width: 700px; font-weight: 400;">
+        İzlediğin filmleri, kaldığın dizi dakikalarını ve okuduğun kitapların sayfa numaralarını tek bir şık ajandada topla. Üstelik Gemini AI asistanımızla moduna uygun yeni maceralar keşfet.
+    </p>
+    {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('register') }}" class="btn btn-lg btn-premium px-5 py-3 rounded-pill">
+        Şimdi Ücretsiz Başla <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search & Advanced Filtering Panel -->
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="glass-panel p-4">
+            <form action="{{ url_for('index') }}" method="GET" class="row g-3 align-items-center">
+                <!-- Search bar -->
+                <div class="col-lg-8">
+                    <div class="input-group">
+                        <span class="input-group-text border-0" style="background: rgba(22, 17, 36, 0.8); border-radius: 30px 0 0 30px; color: var(--text-secondary);">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control search-input" placeholder="Film, dizi, kitap adı veya yazar/yönetmen ara..." style="border-radius: 0 30px 30px 0 !important; border-left: none !important;">
+                    </div>
+                </div>
+                
+                <!-- Format Select -->
+                <div class="col-lg-3 col-md-8">
+                    <select name="type" class="form-select search-input" style="border-radius: 30px !important;">
+                        <option value="">Tüm Formatlar</option>
+                        <option value="movie" {% if active_type == 'movie' %}selected{% endif %}>🎬 Filmler</option>
+                        <option value="series" {% if active_type == 'series' %}selected{% endif %}>📺 Diziler</option>
+                        <option value="book" {% if active_type == 'book' %}selected{% endif %}>📚 Kitaplar</option>
+                    </select>
+                </div>
+                
+                <!-- Submit -->
+                <div class="col-lg-1 col-md-4">
+                    <button type="submit" class="btn btn-premium w-100 rounded-pill py-2">Filtrele</button>
+                </div>
+            </form>
+
+            <!-- Genre Badges Filter -->
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <span class="text-secondary small d-block mb-2 font-weight-bold"><i class="bi bi-tags me-1"></i> Türlere Göre Keşfet:</span>
+                <div class="d-flex flex-wrap align-items-center">
+                    <a href="{{ url_for('index', q=query, type=active_type) }}" class="filter-badge {% if not active_genre %}active{% endif %}">
+                        Hepsi
+                    </a>
+                    {% for genre in genres %}
+                        <a href="{{ url_for('index', q=query, type=active_type, genre=genre) }}" class="filter-badge {% if active_genre == genre %}active{% endif %}">
+                            {{ genre }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Media Catalog Grid -->
+<h3 class="mb-4 font-weight-bold d-flex align-items-center" style="font-family: 'Outfit';">
+    <i class="bi bi-grid-fill text-warning me-2"></i> Kütüphane Kataloğu
+    {% if query or active_genre or active_type %}
+        <span class="badge bg-secondary ms-3 font-weight-normal" style="font-size: 0.8rem; background: rgba(157, 78, 221, 0.2) !important; color: #dfb2ff !important; border: 1px solid rgba(157, 78, 221, 0.3);">
+            {{ media_items|length }} Sonuç Bulundu
+        </span>
+    {% endif %}
+</h3>
+
+{% if media_items %}
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+    {% for item in media_items %}
+    <div class="col">
+        <a href="{{ url_for('media_detail', media_id=item.id) }}" class="text-decoration-none text-white">
+            <div class="card glass-panel media-card text-white h-100">
+                <div class="media-card-img-container">
+                    <!-- Format Badge -->
+                    <span class="media-badge {{ item.type }}">
+                        {% if item.type == 'movie' %}🎬 Film{% elif item.type == 'series' %}📺 Dizi{% else %}📚 Kitap{% endif %}
+                    </span>
+                    <img src="{{ item.cover_image }}" class="media-card-img" alt="{{ item.title }}">
+                </div>
+                <div class="media-card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="card-title text-truncate mb-1" style="font-size: 1.05rem;" title="{{ item.title }}">{{ item.title }}</h5>
+                        <p class="card-text text-secondary text-truncate mb-0" style="font-size: 0.8rem;">
+                            {{ item.creator }}
+                        </p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary border-opacity-10 small text-secondary">
+                        <span><i class="bi bi-calendar-event me-1"></i> {{ item.release_year }}</span>
+                        <span>
+                            <i class="bi {% if item.type == 'book' %}bi-book-half{% else %}bi-clock{% endif %} me-1"></i> 
+                            {{ item.total_pages_or_duration }} {% if item.type == 'book' %}Sayfa{% else %}Dk{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center p-5 rounded-4 glass-panel my-5">
+    <i class="bi bi-search-heart text-secondary display-1 mb-3"></i>
+    <h4 class="text-white">Aradığın İçeriği Bulamadık</h4>
+    <p class="text-secondary max-width-sm mx-auto" style="max-width: 400px;">
+        Arama sorgunuzu veya seçtiğiniz filtreleri değiştirmeyi deneyebilirsiniz.
+    </p>
+    <a href="{{ url_for('index') }}" class="btn btn-premium btn-sm mt-2 px-4 rounded-pill">Aramayı Sıfırla</a>
+</div>
+{% endif %}
+{% endblock %}

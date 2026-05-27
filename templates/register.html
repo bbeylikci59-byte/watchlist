@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Kayıt Ol - Popcorn & Pages{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="glass-panel p-5 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(22, 17, 36, 0.8) 0%, rgba(35, 15, 60, 0.4) 100%);">
+            <div class="position-absolute top-0 end-0 p-3 opacity-5">
+                <i class="bi bi-person-fill-add display-1"></i>
+            </div>
+            
+            <div class="text-center mb-5">
+                <i class="bi bi-person-plus-fill text-warning display-4 mb-2 d-block"></i>
+                <h2 class="font-weight-bold" style="font-family: 'Outfit';">Kayıt Ol</h2>
+                <p class="text-secondary small">Kendi medya takip ajandanızı oluşturmak için hemen kayıt olun.</p>
+            </div>
+
+            <form action="{{ url_for('register') }}" method="POST">
+                <!-- Username -->
+                <div class="mb-4">
+                    <label for="usernameInput" class="form-label text-secondary small font-weight-bold">Kullanıcı Adı:</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-0" style="background: rgba(22, 17, 36, 0.8); border-radius: 12px 0 0 12px; color: var(--text-secondary);">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                        <input type="text" name="username" id="usernameInput" class="form-control search-input" style="border-radius: 0 12px 12px 0 !important; border-left: none !important;" placeholder="Benzersiz bir kullanıcı adı seçin..." required autocomplete="username">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-4">
+                    <label for="passwordInput" class="form-label text-secondary small font-weight-bold">Şifre:</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-0" style="background: rgba(22, 17, 36, 0.8); border-radius: 12px 0 0 12px; color: var(--text-secondary);">
+                            <i class="bi bi-key-fill"></i>
+                        </span>
+                        <input type="password" name="password" id="passwordInput" class="form-control search-input" style="border-radius: 0 12px 12px 0 !important; border-left: none !important;" placeholder="Güçlü bir şifre belirleyin..." required autocomplete="new-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-premium w-100 py-3 rounded-pill mb-4">
+                    Hesap Oluştur <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+
+            <div class="text-center border-top border-secondary border-opacity-25 pt-4">
+                <span class="text-secondary small">Zaten hesabınız var mı?</span>
+                <a href="{{ url_for('login') }}" class="text-warning text-decoration-none small font-weight-bold ms-1">Giriş Yapın</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
