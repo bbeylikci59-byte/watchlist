@@ -442,6 +442,13 @@ def ai_recommend():
     return jsonify({"recommendations": result})
 
 
+# --- Error Handlers ---
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
+
 if __name__ == '__main__':
     # Dynamically trigger seeding if database is empty on start
     with app.app_context():
@@ -449,3 +456,4 @@ if __name__ == '__main__':
         seed_data.seed_database()
         
     app.run(debug=True, port=5000)
+
